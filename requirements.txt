@@ -1,0 +1,6 @@
+flask
+pandas
+openpyxl
+flask-cors
+xlrd
+xlwt

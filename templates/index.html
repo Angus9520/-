@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设备管理系统</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            overflow-x: hidden;
+        }
+
+        body::-webkit-scrollbar,
+        html::-webkit-scrollbar {
+            width: 0;
+            height: 0;
+            background: transparent;
+        }
+        
+        :root {
+            --primary-color: #6366f1;
+            --primary-hover: #4f46e5;
+            --success-color: #10b981;
+            --success-hover: #059669;
+            --danger-color: #ef4444;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--bg-color);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 16px 24px;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .company-select-trigger {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: white;
+            font-weight: 500;
+            font-size: 15px;
+        }
+
+        .company-select-trigger:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .company-select-trigger .arrow {
+            font-size: 12px;
+            transition: transform 0.2s ease;
+        }
+
+        .company-select-trigger:hover .arrow {
+            transform: rotate(180deg);
+        }
+
+        .company-name {
+            max-width: 200px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 16px;
+            font-weight: 500;
+            font-size: 14px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: var(--success-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            border: none;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .btn-outline:hover {
+            border-color: #6366f1;
+            color: #6366f1;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        #export-selected {
+            background-color: #677de8;
+            color: white;
+        }
+
+        #export-selected:hover {
+            background-color: #5769d6;
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            resize: vertical;
+            min-height: 80px;
+            max-height: 150px;
+            background: white;
+            color: var(--text-primary);
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-textarea:disabled {
+            background: #f8fafc;
+            color: var(--text-secondary);
+            cursor: not-allowed;
+        }
+
+        .custom-params-section {
+            margin-top: 16px;
+        }
+
+        .custom-params-section .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .dynamic-params {
+            margin-bottom: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .param-tag {
+            padding: 4px 10px;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .param-tag:hover {
+            background: rgba(99, 102, 241, 0.2);
+        }
+
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+
+        .card-body {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .form-container .card-body {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .devices-container {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 160px);
+            overflow: hidden;
+        }
+
+        .form-container {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 160px);
+        }
+
+        .batch-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .batch-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .batch-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .checkbox-all {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .devices-list {
+            flex: 1;
+            padding: 12px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .devices-list::-webkit-scrollbar {
+            width: 0;
+            height: 0;
+            background: transparent;
+        }
+
+        .scripts-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .script-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .script-item:hover {
+            background-color: var(--bg-color);
+        }
+
+        .script-name {
+            flex: 1;
+            font-size: 14px;
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .download-icon {
+            margin-left: 12px;
+            color: var(--primary-color);
+            font-size: 16px;
+        }
+
+        .swipe-container {
+            position: relative;
+            margin-bottom: 10px;
+            border-radius: var(--radius-lg);
+        }
+
+        .delete-btn {
+            position: absolute;
+            right: -50px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #ef4444;
+            border: none;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .swipe-container:hover .delete-btn {
+            right: 8px;
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .device-card {
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 14px;
+            background: #fafafa;
+            border-radius: var(--radius-lg);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            z-index: 2;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .device-card:active {
+            transform: scale(0.98);
+        }
+
+        @media (max-width: 768px) {
+            .swipe-container:hover .delete-btn {
+                right: -50px;
+                opacity: 0;
+                visibility: hidden;
+            }
+
+            .delete-btn {
+                right: -50px;
+                opacity: 0;
+                visibility: hidden;
+                width: 44px;
+                height: 44px;
+            }
+            
+            .swipe-container.swipe-active .delete-btn {
+                right: 8px;
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .device-card {
+                padding: 20px 16px;
+                min-height: 80px;
+            }
+
+            .device-card:active {
+                background: #f0f0f0;
+                transform: scale(0.99);
+            }
+
+            .device-name {
+                font-size: 17px;
+                font-weight: 600;
+            }
+
+            .device-meta {
+                font-size: 14px;
+                gap: 16px;
+            }
+
+            .device-meta span {
+                padding: 4px 8px;
+            }
+
+            .device-checkbox {
+                width: 24px;
+                height: 24px;
+                margin-right: 16px;
+            }
+
+            .delete-btn,
+            .restore-btn {
+                width: 44px;
+                height: 44px;
+                font-size: 20px;
+            }
+        }
+
+        .device-card:hover {
+            background: var(--card-bg);
+            border-color: var(--primary-color);
+            transform: translateX(4px);
+        }
+
+        .device-card.disabled {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .device-card.disabled .device-name {
+            color: #dc2626;
+        }
+
+        .device-card.disabled .device-meta {
+            color: #b91c1c;
+        }
+
+        .device-card.disabled:hover {
+            border-color: #ef4444;
+            transform: none;
+        }
+
+        .device-card.disabled .device-checkbox {
+            opacity: 0.5;
+        }
+
+        .device-card.deleted {
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            border-color: rgba(156, 163, 175, 0.3);
+            opacity: 0.7;
+        }
+
+        .device-card.deleted .device-name {
+            color: #6b7280;
+            text-decoration: line-through;
+        }
+
+        .device-card.deleted .device-meta {
+            color: #9ca3af;
+        }
+
+        .device-card.deleted:hover {
+            border-color: #9ca3af;
+            transform: none;
+        }
+
+        .device-card.deleted .device-checkbox {
+            opacity: 0.3;
+        }
+
+        .restore-btn {
+            position: absolute;
+            right: -50px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #10b981;
+            border: none;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        .restore-btn:hover {
+            background: #059669;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .swipe-container:hover .restore-btn {
+            right: 8px;
+            opacity: 1;
+            visibility: visible;
+        }
+
+        @media (max-width: 768px) {
+            .swipe-container:hover .restore-btn {
+                right: -50px;
+                opacity: 0;
+                visibility: hidden;
+            }
+
+            .restore-btn {
+                right: 0;
+                opacity: 1;
+                visibility: visible;
+            }
+        }
+
+        .device-card.overdue {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border-color: rgba(251, 191, 36, 0.5);
+        }
+
+        .device-card.overdue .device-name {
+            color: #b45309;
+        }
+
+        .device-card.overdue .device-check {
+            color: #dc2626;
+            font-weight: 600;
+        }
+
+        .device-card.overdue:hover {
+            border-color: #f59e0b;
+        }
+
+        .device-card.selected {
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            border-color: var(--success-color);
+        }
+
+        .device-checkbox {
+            margin-right: 12px;
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .device-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .device-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-primary);
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .device-meta {
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state svg {
+            width: 56px;
+            height: 56px;
+            margin-bottom: 14px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: var(--text-primary);
+        }
+
+        .empty-state p {
+            font-size: 13px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 14px;
+            font-size: 14px;
+            font-family: inherit;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            background: #ffffff;
+            transition: all 0.2s ease;
+            color: var(--text-primary);
+            height: 42px;
+            box-sizing: border-box;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: #94a3b8;
+        }
+
+        .custom-select {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .custom-select .form-label {
+            margin-bottom: 8px;
+        }
+
+        .custom-select .form-input {
+            padding-right: 36px;
+        }
+
+        .custom-select .dropdown-list {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            max-height: 180px;
+            overflow-y: auto;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            display: none;
+            z-index: 1000;
+        }
+
+        .custom-select .dropdown-list.show {
+            display: block;
+        }
+
+        .custom-select .dropdown-item {
+            padding: 10px 14px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background 0.15s ease;
+            color: var(--text-primary);
+        }
+
+        .custom-select .dropdown-item:hover {
+            background: var(--bg-color);
+        }
+
+        .custom-select .dropdown-item.selected {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .form-actions {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+            height: 44px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow: hidden;
+            animation: modalSlideIn 0.2s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-md);
+            transition: background 0.15s ease;
+        }
+
+        .modal-close:hover {
+            background: var(--bg-color);
+        }
+
+        .modal-body {
+            padding: 16px 20px;
+            max-height: calc(80vh - 100px);
+            overflow-y: auto;
+        }
+
+        .search-box {
+            margin-bottom: 16px;
+        }
+
+        .search-box .form-input {
+            padding-left: 36px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'%3E%3C/circle%3E%3Cpath d='m21 21-4.35-4.35'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: 12px center;
+        }
+
+        .company-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .company-item {
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: background 0.15s ease;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .company-item:hover {
+            background: var(--bg-color);
+        }
+
+        .company-item.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .no-result-tip {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
+        }
+
+        .no-result-tip p {
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .add-company-section {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .add-company-section .form-group {
+            margin-bottom: 12px;
+        }
+
+        .message {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            padding: 14px 20px;
+            border-radius: var(--radius-lg);
+            font-weight: 500;
+            font-size: 14px;
+            z-index: 2000;
+            animation: slideInRight 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .undo-bar {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 20px;
+            background: #1f2937;
+            border-radius: var(--radius-lg);
+            font-weight: 500;
+            font-size: 14px;
+            z-index: 2000;
+            animation: slideInUp 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        #undo-countdown {
+            color: #fbbf24;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translate(-50%, 100%);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+
+        .message.success {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+
+        .message.error {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1.5fr 1fr;
+                gap: 16px;
+                padding: 16px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                padding: 12px 16px;
+            }
+            
+            .company-select-trigger {
+                font-size: 14px;
+                padding: 8px 12px;
+            }
+            
+            .company-name {
+                max-width: 150px;
+            }
+
+            .batch-bar {
+                padding: 12px 16px;
+            }
+
+            .batch-bar-left {
+                gap: 12px;
+            }
+
+            .checkbox-all {
+                width: 22px;
+                height: 22px;
+            }
+
+            #selected-count {
+                font-size: 14px;
+            }
+
+            .btn.btn-sm {
+                padding: 10px 16px;
+                font-size: 14px;
+                min-height: 44px;
+            }
+
+            .device-card:first-child::after {
+                content: '← 左滑删除';
+                position: absolute;
+                right: 16px;
+                top: 50%;
+                transform: translateY(-50%);
+                font-size: 12px;
+                color: #9ca3af;
+                pointer-events: none;
+            }
+
+            .device-card.deleted:first-child::after {
+                content: '← 左滑恢复';
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="company-select-trigger" id="company-select-trigger">
+                <span class="company-name" id="selected-company">请选择企业</span>
+                <span class="arrow">▼</span>
+            </div>
+            <div class="header-actions">
+                <button id="add-company-btn" class="btn btn-primary" style="display: none;">+ 添加企业</button>
+                <button id="download-scripts-btn" class="btn btn-outline" onclick="openScriptsModal()">下载脚本</button>
+            </div>
+        </div>
+    </div>
+
+    <input type="hidden" id="company-id">
+
+    <div class="main-content">
+        <div class="card devices-container">
+            <div class="card-header">
+                <h2 class="card-title">设备列表</h2>
+            </div>
+            <div class="batch-bar" id="batch-bar" style="display: none;">
+                <div class="batch-info">
+                    <input type="checkbox" id="select-all-devices" class="checkbox-all">
+                    <span>全选</span>
+                    <span id="selected-count">已选择 0 个设备</span>
+                </div>
+                <div class="batch-actions">
+                    <button id="batch-update-btn" class="btn btn-outline btn-sm" onclick="openBatchModal()">
+                        <span id="batch-btn-text">批量操作</span>
+                    </button>
+                    <button id="export-selected" class="btn btn-primary btn-sm" onclick="exportSelectedDevices()">
+                        导出选中</button>
+                </div>
+            </div>
+            <div class="devices-list" id="devices-list">
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M20 7h-9M14 17H5m15-5v5a3 3 0 01-3 3H6a3 3 0 01-3-3V8a3 3 0 013-3h7a3 3 0 013 3v2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <h3>暂无设备记录</h3>
+                    <p>请先选择企业，或添加新设备</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card form-container">
+            <div class="card-header">
+                <h2 class="card-title">添加设备</h2>
+            </div>
+            <div class="card-body">
+                <form id="device-form">
+                    <div class="custom-select">
+                        <label for="nameplate" class="form-label">铭牌名</label>
+                        <input type="text" id="nameplate" class="form-input" placeholder="输入或选择铭牌名">
+                        <div id="nameplate-dropdown" class="dropdown-list"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="device-type" class="form-label">设备类型</label>
+                        <input type="text" id="device-type" class="form-input" placeholder="设备类型">
+                    </div>
+
+                    <div class="custom-select">
+                        <label for="spec-model" class="form-label">规格型号</label>
+                        <input type="text" id="spec-model" class="form-input" placeholder="输入或选择规格型号">
+                        <div id="spec-model-dropdown" class="dropdown-list"></div>
+                    </div>
+
+                    <div class="custom-select">
+                        <label for="device-sn" class="form-label">设备编号</label>
+                        <input type="text" id="device-sn" class="form-input" placeholder="输入或选择设备编号">
+                        <div id="device-sn-dropdown" class="dropdown-list"></div>
+                    </div>
+
+                    <div class="custom-select">
+                        <label for="manufacturer" class="form-label">生产厂家</label>
+                        <input type="text" id="manufacturer" class="form-input" placeholder="输入或选择生产厂家">
+                        <div id="manufacturer-dropdown" class="dropdown-list"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="quality-cycle" class="form-label">质控周期（月）</label>
+                        <input type="number" id="quality-cycle" class="form-input" value="12" min="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="last-check-date" class="form-label">上次检查日期</label>
+                        <input type="date" id="last-check-date" class="form-input">
+                    </div>
+
+                    <div class="custom-params-section">
+                        <label class="form-label">设备参数/备注</label>
+                        <div id="dynamic-params" class="dynamic-params"></div>
+                        <textarea id="custom-params" class="form-textarea" placeholder="输入设备特殊参数或备注，如：等效力臂长度、标定方式等"></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-gradient btn-block">保存设备</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="company-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>选择企业</h2>
+                <button class="modal-close" onclick="closeCompanyModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="search-box">
+                    <input type="text" id="company-search-input" class="form-input" placeholder="搜索企业...">
+                </div>
+                <div class="company-list" id="company-list">
+                </div>
+                <div class="no-result-tip" id="no-result-tip" style="display: none;">
+                    <p>未找到匹配的企业</p>
+                    <button id="create-from-search" class="btn btn-gradient btn-block">+ 创建新企业</button>
+                </div>
+                <div class="add-company-section">
+                    <div class="form-group">
+                        <label for="new-company-input" class="form-label">添加新企业</label>
+                        <input type="text" id="new-company-input" class="form-input" placeholder="输入企业名称">
+                    </div>
+                    <button id="confirm-new-company" class="btn btn-gradient btn-block">确认添加</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="device-detail-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="device-modal-title">设备详情</h2>
+                <button class="modal-close" onclick="closeDeviceDetailModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="device-edit-form">
+                    <input type="hidden" id="edit-device-id">
+                    <div class="form-group">
+                        <label for="edit-nameplate" class="form-label">铭牌名</label>
+                        <input type="text" id="edit-nameplate" class="form-input" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-device-type" class="form-label">设备类型</label>
+                        <input type="text" id="edit-device-type" class="form-input" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-spec-model" class="form-label">规格型号</label>
+                        <input type="text" id="edit-spec-model" class="form-input" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-device-sn" class="form-label">设备编号</label>
+                        <input type="text" id="edit-device-sn" class="form-input" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-manufacturer" class="form-label">生产厂家</label>
+                        <input type="text" id="edit-manufacturer" class="form-input" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-quality-cycle" class="form-label">质控周期（月）</label>
+                        <input type="number" id="edit-quality-cycle" class="form-input" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-status" class="form-label">设备状态</label>
+                        <select id="edit-status" class="form-input" disabled>
+                            <option value="active">正常</option>
+                            <option value="disabled">已停用</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-last-check-date" class="form-label">上次检查日期</label>
+                        <input type="date" id="edit-last-check-date" class="form-input" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-next-check-date" class="form-label">下次检查日期</label>
+                        <input type="date" id="edit-next-check-date" class="form-input" disabled>
+                    </div>
+                    <div class="custom-params-section">
+                        <label class="form-label">设备参数/备注</label>
+                        <textarea id="edit-custom-params" class="form-textarea" disabled placeholder="设备特殊参数或备注"></textarea>
+                    </div>
+                    <div class="form-actions" id="detail-form-actions">
+                        <button type="button" id="edit-device-btn" class="btn btn-outline btn-block" onclick="enableDeviceEdit()" style="margin-bottom: 8px;">编辑设备</button>
+                        <button type="button" class="btn btn-gradient btn-block" onclick="cloneDevice()">克隆设备</button>
+                    </div>
+                    <div class="form-actions" id="edit-form-actions" style="display: none;">
+                        <button type="button" class="btn btn-outline btn-block" onclick="cancelDeviceEdit()" style="margin-bottom: 8px;">取消</button>
+                        <button type="button" class="btn btn-gradient btn-block" onclick="saveDeviceEdit()">保存修改</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="message" class="message" style="display: none;"></div>
+    
+    <div id="undo-bar" style="display: none;" class="undo-bar">
+        <span>已删除设备</span>
+        <button id="undo-btn" class="btn btn-outline">撤回</button>
+        <span id="undo-countdown">5</span>
+    </div>
+
+    <div class="modal-overlay" id="batch-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>批量操作</h2>
+                <button class="modal-close" onclick="closeBatchModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="batch-last-check-date" class="form-label">批量修改上次检定日期</label>
+                    <input type="date" id="batch-last-check-date" class="form-input">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline btn-block" onclick="closeBatchModal()" style="margin-bottom: 8px;">取消</button>
+                    <button type="button" class="btn btn-gradient btn-block" onclick="executeBatchUpdate()" style="margin-bottom: 8px;">执行批量更新</button>
+                    <button type="button" class="btn btn-danger btn-block" id="batch-delete-btn" onclick="executeBatchDelete()" style="margin-bottom: 8px;">批量删除选中设备</button>
+                    <button type="button" class="btn btn-outline btn-block" id="purge-deleted-btn" onclick="purgeDeletedDevices()">清空已删除设备</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="scripts-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>下载脚本</h2>
+                <button class="modal-close" onclick="closeScriptsModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="scripts-list" id="scripts-list">
+                    <div class="loading">加载中...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../static/app.js"></script>
+</body>
+</html>
